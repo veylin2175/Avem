@@ -425,15 +425,17 @@ def _place_in_sector(
 
 
 def _make_sectors(layout: HexLayout, rings: int) -> dict[Hex, Sector]:
-    """Центр + пояса. Нумеруем по часовой стрелке, начиная сверху: A1..A6, B1..B12, ..."""
+    """Центр + пояса. Буква — столбец слева направо (A, B, C, ...), номер — место в столбце
+    сверху вниз. При трёх поясах: A1..A4, B1..B5, ..., G1..G4, звезда — в D4."""
     sectors: dict[Hex, Sector] = {}
     cells = hex_spiral(ORIGIN, rings)
     for ring in range(rings + 1):
         ring_cells = [h for h in cells if h.distance(ORIGIN) == ring]
         ring_cells.sort(key=lambda h: _angle_from_top(*layout.hex_to_world(h)))
-        for idx, h in enumerate(ring_cells, start=1):
-            label = "Ядро" if ring == 0 else f"{chr(ord('A') + ring - 1)}{idx}"
-            sectors[h] = Sector(h, ring, label)
+        for h in ring_cells:
+            column = chr(ord("A") + h.q + rings)
+            number = h.r - max(-rings, -h.q - rings) + 1
+            sectors[h] = Sector(h, ring, f"{column}{number}")
     return sectors
 
 

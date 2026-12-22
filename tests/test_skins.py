@@ -4,20 +4,17 @@ import unittest
 from game import config
 
 from game.skins import SKINS, SkinManager
-from game.skins.classic import ClassicSkin
+from game.skins.base import Skin
 
 
 class SkinManagerTests(unittest.TestCase):
     def test_software_mode_hides_gpu_skins(self):
         mgr = SkinManager(gpu=False, default_key="nebula")
-        self.assertTrue(all(not s.needs_gpu for s in mgr.skins))
-        self.assertIsInstance(mgr.current, ClassicSkin)   # «туманность» недоступна → классика
+        self.assertEqual(mgr.skins, [])
+        self.assertIs(type(mgr.current), Skin)   # «туманность» недоступна → пустой скин
 
-    def test_cycle_and_default(self):
-        mgr = SkinManager(gpu=True, default_key="classic")
-        self.assertEqual(mgr.current.key, "classic")
-        seen = {mgr.next().key for _ in range(len(mgr.skins))}
-        self.assertEqual(seen, {cls.key for cls in SKINS})
+    def test_only_nebula(self):
+        self.assertEqual([cls.key for cls in SKINS], ["nebula"])
 
     def test_keys_unique(self):
         keys = [cls.key for cls in SKINS]

@@ -1146,8 +1146,7 @@ class UI:
         f_text, f_small = self.font(19 * s), self.font(16 * s)
         long = sc["kind"] == "long"
         about = ("Explores any closed sector of the system." if long else
-                 "Explores any closed sector around its own (inside its range circle). Belts rotate, "
-                 "so the sectors in range change over time.")
+                 "Explores any closed sector around its own (inside its range circle).")
         about += f" One sector at a time, {fmt_duration(sc.get('scan_time', 0))} each."
         text = self._wrap(about, 16 * s, inner)
         extra = 46 * s + 10 * s if sc["state"] in ("scanning", "building") else 0      # кнопка SPEED UP

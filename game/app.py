@@ -71,7 +71,6 @@ def _bindings() -> dict[str, tuple[set[int], set[int]]]:
         "show_all": ({k.K_HOME, k.K_0, k.K_KP0}, {k.KSCAN_0, k.KSCAN_KP_0}),
         "toggle_grid": ({k.K_g}, {k.KSCAN_G}),
         "dev_reveal": ({k.K_RIGHTBRACKET}, {k.KSCAN_RIGHTBRACKET}),   # ] — режим разработчика
-        "next_skin": ({k.K_k}, {k.KSCAN_K}),     # K — следующий скин
         "zoom_in": ({k.K_PLUS, k.K_EQUALS, k.K_KP_PLUS}, {k.KSCAN_EQUALS, k.KSCAN_KP_PLUS}),
         "zoom_out": ({k.K_MINUS, k.K_KP_MINUS}, {k.KSCAN_MINUS, k.KSCAN_KP_MINUS}),
         "left": ({k.K_LEFT, k.K_a}, {k.KSCAN_A}),
@@ -1559,8 +1558,6 @@ class App:
                 self.show_grid = not self.show_grid
             elif action == "dev_reveal":
                 self.toggle_dev_reveal()
-            elif action == "next_skin":
-                self.skins.next()
             elif action == "zoom_in":
                 cam.zoom_at_center(1)
             elif action == "zoom_out":

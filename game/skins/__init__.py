@@ -1,10 +1,8 @@
-"""Скины — разные варианты внешнего вида системы. Переключаются клавишей K.
+"""Скины — разные варианты внешнего вида системы. Выбор — config.DEFAULT_SKIN.
 
 Чтобы добавить скин: создайте модуль рядом (см. base.py) и допишите класс в SKINS.
-Порядок в списке = порядок переключения.
 """
 from .base import Skin
-from .classic import ClassicSkin
 
 SKINS: list = []
 try:                                   # нужен numpy; без него скин просто недоступен
@@ -12,7 +10,6 @@ try:                                   # нужен numpy; без него ск�
     SKINS.append(NebulaSkin)
 except ImportError as e:
     print(f"[skins] «Туманность» недоступна: {e}")
-SKINS.append(ClassicSkin)
 
 
 class SkinManager:
@@ -26,11 +23,8 @@ class SkinManager:
 
     @property
     def current(self) -> Skin:
-        return self.skins[self.index]
-
-    def next(self) -> Skin:
-        self.index = (self.index + 1) % len(self.skins)
-        return self.current
+        # Без видеокарты «туманность» недоступна: пустой скин, чтобы игра не падала.
+        return self.skins[self.index] if self.skins else Skin()
 
     def init_gl(self, display) -> None:
         for skin in self.skins:

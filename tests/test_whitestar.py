@@ -62,7 +62,8 @@ class WhiteStarTests(unittest.TestCase):
                 self.assertNotIn(p.sector, (gate.sector, ORIGIN))
                 cx, cy = s.layout.hex_to_world(p.sector)
                 self.assertLessEqual(math.hypot(p.x - cx, p.y - cy) + p.radius, limit + 1e-6)  # внутри сектора
-                self.assertTrue(in_band(p.x, p.y, p.radius - 1e-6, bands[s.sectors[p.sector].ring]))
+                if s.rotates:                                       # «дорожки» нужны только при вращении
+                    self.assertTrue(in_band(p.x, p.y, p.radius - 1e-6, bands[s.sectors[p.sector].ring]))
                 off.append(math.hypot(p.x - cx, p.y - cy))
                 self.assertEqual(p.kind.name, "Crumbling Ice")
                 self.assertEqual(len(p.relics), config.WHITE_RELICS_PER_PLANET)

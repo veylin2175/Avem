@@ -2,6 +2,7 @@
 import math
 import dataclasses
 import unittest
+from unittest import mock
 
 from game import config
 from game.fleet import FLYING, ORBIT, Fleet
@@ -10,9 +11,35 @@ from game.whitestar import WhiteStarProgram
 from game.starsystem import generate_star_system, generate_system
 from tests.test_whitestar import find_site
 
+# В игре сектора статичны; механизм вращения проверяем с включёнными периодами.
+ROTATION = {"home": (50.0, 40.0, 30.0), "white": (50.0, 40.0, 30.0, 20.0, 10.0)}
+
+
+class StaticSectorTests(unittest.TestCase):
+    def test_sectors_do_not_move(self):
+        h = generate_system(466564)
+        self.assertFalse(h.rotates)
+        before = [(p.x, p.y) for p in h.planets]
+        h.set_time(1000.0)
+        self.assertEqual([(p.x, p.y) for p in h.planets], before)
+
+    def test_labels_by_columns(self):
+        h = generate_system(466564)
+        columns = {}
+        for sec in sorted(h.sectors.values(), key=lambda c: h.layout.hex_to_world(c.hex)):
+            columns.setdefault(sec.label[0], []).append(sec.label)
+        self.assertEqual({k: len(v) for k, v in columns.items()},
+                         dict(zip("ABCDEFG", (4, 5, 6, 7, 6, 5, 4))))
+        for name, labels in columns.items():          # номера идут сверху вниз
+            self.assertEqual(labels, [f"{name}{i}" for i in range(1, len(labels) + 1)])
+        self.assertEqual(next(sec.label for sec in h.sectors.values() if sec.ring == 0), "D4")
+
 
 class RotationTests(unittest.TestCase):
     def setUp(self):
+        patcher = mock.patch.dict(config.SECTOR_ROTATION, ROTATION)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.home = generate_system(466564)
 
     def test_objects_rotate_with_their_ring(self):
@@ -87,6 +114,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
+@mock.patch.dict(config.SECTOR_ROTATION, ROTATION)
 class RingClearanceTests(unittest.TestCase):
     """Объекты соседних поясов на разных «дорожках» — при вращении никогда не наложатся."""
 

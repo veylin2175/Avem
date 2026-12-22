@@ -64,17 +64,9 @@ class SectorScannerTests(unittest.TestCase):
         self.assertEqual(sc2.to_dict(), sc.to_dict())
 
     def test_short_range_circle_covers_all_sectors_around(self):
-        from game.hexgrid import ORIGIN
-        for s in self.home.sectors.values():
-            if s.ring in (1, 2):
-                near = adjacent_now(self.home, s)      # без поворота: ровно 6 соседей
-                self.assertEqual({o.hex for o in near}, {h for h in self.home.sectors if h.distance(s.hex) == 1})
-        for t in (17.0, 123.0, 777.0):                 # пояса повернулись: соседи все, кто задевает круг
-            self.home.set_time(t)
-            for s in self.home.sectors.values():
-                if s.ring in (1, 2, 3):
-                    n = len(adjacent_now(self.home, s))
-                    self.assertTrue(6 <= n <= 9, n)
+        for s in self.home.sectors.values():           # сектора статичны: соседи — по сетке
+            near = adjacent_now(self.home, s)
+            self.assertEqual({o.hex for o in near}, {h for h in self.home.sectors if h.distance(s.hex) == 1})
 
     def test_speedup_for_crystals(self):
         sc = SectorScanners()
